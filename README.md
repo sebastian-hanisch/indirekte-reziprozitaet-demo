@@ -12,13 +12,13 @@ Modellannahmen.
 
 ## Warum dieses Problem
 
-Wer einem Fremden hilft, der nie zurückhilft, braucht einen Dritten, der das sieht und danach hilft. Das gelingt nur, wenn es eine Regel gibt, **wer als gut gilt**. Die naheliegende
-Regel (wer hilft, ist gut) zerstört sich selbst, sobald Fehler passieren. Die Demo rechnet das exakt in einer großen Population und zeigt, welche Regeln stabil sind.
+Wer einem Fremden hilft, der nie zurückhilft, braucht einen Dritten, der das sieht und danach hilft. Das gelingt nur, wenn es eine Regel gibt, **wer als gut gilt**. Unter der naheliegenden
+Regel (wer hilft, ist gut) bricht der gute Ruf ein, sobald Fehler passieren. Die Demo rechnet das exakt in einer großen Population und zeigt, welche Regeln stabil sind.
 
 ## Modell
 
-Drei Strategien: Immer helfen, Nie helfen, Diskriminierer (hilft nur Empfängern mit gutem Ruf). Vier Bewertungsregeln zweiter Ordnung: Image Scoring, Stern Judging, Simple Standing,
-Shunning. Öffentliche Bewertung, Ausführungsfehler e1 und Bewertungsfehler e2. Die stationäre Reputation je Strategie ist eine **affine Gleichung** in g und exakt lösbar; daraus
+Drei Strategien: Immer helfen, Nie helfen, Diskriminierer (hilft nur Empfängern mit gutem Ruf). Vier Bewertungsregeln: Image Scoring (erster Ordnung, nur die Handlung zählt), Stern Judging,
+Simple Standing und Shunning (zweiter Ordnung, auch der Ruf des Empfängers zählt). Öffentliche Bewertung, Ausführungsfehler e1 und Bewertungsfehler e2. Die stationäre Reputation je Strategie ist eine **affine Gleichung** in g und exakt lösbar; daraus
 folgen Auszahlungen, der Invasionsvorteil seltener Strategien und die Replikatordynamik.
 
 ## Methodik
@@ -44,25 +44,25 @@ Test: `test_stability_table_at_two_percent_errors`, `test_only_image_scoring_is_
 | Frage | Befund | Test |
 |---|---|---|
 | Was passiert ohne Fehler? | Bei Image Scoring und Shunning ist die Reputation **unbestimmt**: jedes g ist stationär. Stern Judging und Standing: g = 1, Immer helfen ein neutraler Eindringling (Vorteil 0). | `test_without_errors_two_norms_are_undetermined_and_always_help_is_neutral_elsewhere` |
-| Image Scoring nur mit Ausführungsfehlern? | Der gute Ruf bricht auf **null** zusammen: ein Diskriminierer, dessen Hilfe misslingt, gilt als schlecht und bekommt nie wieder Hilfe. | `test_reputation_collapse_under_image_scoring_with_execution_errors_only` |
+| Image Scoring nur mit Ausführungsfehlern? | Der gute Ruf ist stationär **null**: gut wird nur, wer wirklich hilft, und Diskriminierer helfen nur Guten; der Anteil Guter schrumpft so jede Runde um den Faktor 1 − e1. | `test_reputation_collapse_under_image_scoring_with_execution_errors_only` |
 | Zehn Prozent Fehler? | Stern Judging: guter Ruf 83,3 %, Auszahlung 1,50, Immer helfen −0,474. | `test_ten_percent_errors` |
-| Wo enden die Dynamiken (b/c = 3)? | Stern Judging mit 2 % Fehlern aus (5 % Immer helfen, 5 % Nie helfen): 100 % Diskriminierer. Image Scoring: Mischzustand, 64,5 % Immer helfen und 35,5 % Diskriminierer. Mit 10 % Fehlern und 50 % Nie helfen am Anfang kippt auch Stern Judging zu Nie helfen. | `test_dynamics_end_states` |
-| Hängt die Stabilität am Nutzen b/c? | Nein, das **Vorzeichen** des Vorteils von Immer helfen hängt nur an der Regel (Image Scoring für jedes b/c positiv, die anderen negativ); Nie helfen verliert bei jedem b/c über 1. | `test_the_sign_of_the_always_help_advantage_depends_on_the_norm_not_on_b_over_c` |
+| Wo enden die Dynamiken (b/c = 3)? | Stern Judging mit 2 % Fehlern aus (5 % Immer helfen, 5 % Nie helfen): 100 % Diskriminierer. Image Scoring mit 2 % Fehlern vom selben Start: am Ende der Rechnung (t = 150) 64,5 % Immer helfen und 35,5 % Diskriminierer. Das ist ein Punkt auf einer ganzen Linie von Ruhepunkten: bei einem Diskriminierer-Anteil von c/(b(1 − e1)(1 − 2e2)) = 35,4 % sind alle drei Strategien gleich gut, egal wie sich der Rest aufteilt; welcher Punkt erreicht wird, hängt vom Start ab. Mit 10 % Fehlern und 50 % Nie helfen am Anfang kippt auch Stern Judging zu Nie helfen. | `test_dynamics_end_states`, `test_image_scoring_has_a_line_of_rest_points` |
+| Hängt die Stabilität am Nutzen b/c? | Ja, über eine Schwelle: Sobald Fehler vorkommen, ist Nie helfen als Eindringling genau dann im Nachteil, wenn b/c > 1/((1 − e1)(1 − 2e2)) (in allen vier Regeln; bei b = 1,5 und je 20 % Fehlern dringt Nie helfen ein). Der Vorteil von Immer helfen ist bei Stern Judging, Standing und Shunning bei jedem b/c negativ, bei Image Scoring oberhalb derselben Schwelle positiv und darunter negativ. Ausnahme: bei Image Scoring und Shunning ohne Bewertungsfehler (e2 = 0) ist der gute Ruf null und Nie helfen weder im Vor- noch im Nachteil. Geprüft auf dem ganzen Reglerraster (ohne die Zellen ohne Fehler). | `test_signs_of_the_invaders_follow_the_b_over_c_threshold` |
 
 ### Befunde gegenüber dem Plan
 
-Der Plan erwartete „Image Scoring instabil, Leading Eight stabil bei öffentlicher Bewertung“. Das bestätigt sich für die zwei Regeln zweiter Ordnung, die hier enthalten sind (Stern
-Judging, Simple Standing); die acht „Leading Eight“ im strengen Sinn brauchen Regeln dritter Ordnung (Bewertung hängt auch vom Ruf des Spenders ab) und sind nicht enthalten. Zusätzlich
+Der Plan erwartete „Image Scoring instabil, Leading Eight stabil bei öffentlicher Bewertung“. Das bestätigt sich für die zwei der acht „Leading Eight“, die hier enthalten sind (Stern
+Judging, Simple Standing, beide zweiter Ordnung; Pacheco u. a. 2006); die anderen sechs sind Regeln dritter Ordnung (die Bewertung hängt auch vom Ruf des Spenders ab) und nicht enthalten. Zusätzlich
 zeigt die Rechnung: Shunning ist **stabil**, aber mit nur 34 % gutem Ruf und 0,66 Punkten ein schlechtes Gleichgewicht; Stabilität ist also nicht dasselbe wie Wohlfahrt. Und bei
-vielen Fehlern (10 %) reicht ein hoher Anfangsanteil von Nie helfen (50 %), um Stern Judging und Image Scoring zu kippen (gemessen; bei Shunning endet derselbe Start bei Diskriminierern): Stabilität gegen **seltene** Eindringlinge ist keine globale Aussage.
+vielen Fehlern (10 %) kippt ein hoher Anfangsanteil von Nie helfen die Population: Vom Start 10 % Immer helfen und 50 % Nie helfen enden alle vier Regeln bei Nie helfen; mit 5 % Immer helfen statt 10 % enden Stern Judging und Shunning bei Diskriminierern, Simple Standing und Image Scoring bei Nie helfen (b/c = 3; die Regler der App reichen nur bis 45 %). Stabilität gegen **seltene** Eindringlinge ist keine globale Aussage.
 
 ## Ehrliche Grenzen
 
-- **Öffentliche Bewertung:** alle teilen dieselbe Reputation. Bei privater Bewertung ist Stabilität deutlich schwerer; hier nicht gerechnet.
+- **Öffentliche Bewertung:** alle teilen dieselbe Reputation. Bei privater Bewertung können Wahrnehmungsfehler die Kooperation untergraben (Nowak und Sigmund 2005); hier nicht gerechnet.
 - **Unendliche, durchmischte Population:** Drift in kleinen Populationen und Netzwerke ändern die Ergebnisse.
-- **Nur Regeln zweiter Ordnung, drei Strategien:** die Leading Eight (dritter Ordnung) sind nicht enthalten.
+- **Nur Regeln bis zur zweiten Ordnung, drei Strategien:** sechs der acht „Leading Eight“ (dritte Ordnung) sind nicht enthalten.
 - **Gleichverteilte, unabhängige Fehler**, Imitation nach Auszahlung als einzige Lernregel.
-- **Literatur nur über Zusammenfassungen gelesen.**
+- **Literatur:** Nowak und Sigmund, [IIASA IR-98-040](https://pure.iiasa.ac.at/id/eprint/5608/) (1998) und [IR-05-079](https://pure.iiasa.ac.at/id/eprint/7763/) (2005); Pacheco, Santos und Chalub, [PLoS Computational Biology 2, e178](https://doi.org/10.1371/journal.pcbi.0020178) (2006). Die Arbeit von Ohtsuki und Iwasa zu den „Leading Eight“ ist nach den beiden letzten zitiert.
 
 ## Verifikation
 
@@ -92,7 +92,7 @@ vielen Fehlern (10 %) reicht ein hoher Anfangsanteil von Nie helfen (50 %), um S
 ## Bewusst nicht umgesetzt
 
 - **Private Bewertung (jeder hat eine eigene Meinung):** eigenes Modell, deutlich aufwendiger.
-- **Leading Eight im strengen Sinn (dritte Ordnung):** eigener Regelraum.
+- **Die sechs „Leading Eight“ dritter Ordnung:** eigener Regelraum.
 - **Endliche Populationen und Netzwerke:** siehe replikator-demo für die endliche Population.
 
 ## Lokal ausführen

@@ -40,7 +40,7 @@ PRESETS = {
 PRESET_HELP = {
     "Stern Judging, wenige Fehler": "Die Reputation hält die Kooperation zusammen: Diskriminierer setzen sich durch, Immer-helfen wird nicht belohnt, Nie-helfen stirbt aus.",
     "Simple Standing, wenige Fehler": "Fast dasselbe Ergebnis; Immer-helfen ist hier nur ein wenig im Nachteil, also schwächer unter Druck.",
-    "Image Scoring, wenige Fehler": "Der Klassiker: wer einem Schlechten nicht hilft, wird selbst schlecht. Das zerstört die Reputation, und Immer-helfen verdrängt die Diskriminierer.",
-    "Shunning, wenige Fehler": "Streng, aber stabil: kaum jemand gilt als gut, entsprechend wenig Kooperation.",
-    "Stern Judging, viele Fehler (10 %)": "Mit vielen Fehlern sinkt die gute Reputation; die Kooperation hält, wird aber teurer.",
+    "Image Scoring, wenige Fehler": "Der Klassiker: wer einem Schlechten nicht hilft, wird selbst schlecht. Das untergräbt die Reputation, und Immer-helfen setzt sich zu knapp zwei Dritteln durch (64,5 % gegen 35,5 % Diskriminierer am Ende der Rechnung).",
+    "Shunning, wenige Fehler": "Streng, aber stabil: nur rund ein Drittel gilt als gut, entsprechend wenig Kooperation.",
+    "Stern Judging, viele Fehler (10 %)": "Mit vielen Fehlern sinkt die gute Reputation; die Kooperation hält, bringt aber weniger (Auszahlung 1,50 statt 1,885 in der reinen Diskriminierer-Population).",
 }

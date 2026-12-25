@@ -98,10 +98,15 @@ def verdict(an: Analysis, settings: Settings) -> tuple[str, str]:
         return "warning", (f"Bei {label} ohne Fehler ist die Reputation **unbestimmt**: jeder Anteil guter Spieler ist stationär, die Rechnung hat keinen Schwerpunkt. "
                            "Schon kleine Fehler legen sie fest (Regler e1, e2).")
     f_mono = an.mono["f"]["DISC"]
+
+    def klein(x: float) -> str:          # vier Stellen, wenn drei nur „0,000“ zeigen würden
+        return fmt(x, 3 if abs(x) >= 0.0005 else 4)
+
     stable = an.invasion_allc is not None and an.invasion_allc < -C.TOL and an.invasion_alld < -C.TOL
     if stable:
         return "success", (f"{label}: Eine reine Diskriminierer-Population ist **stabil**. Sie erreicht {fmt(an.mono['g'] * 100, 0)} % guten Ruf und {fmt(f_mono)} Punkte je Runde; "
-                           f"Immer-helfen verliert {fmt(-an.invasion_allc, 3)}, Nie-helfen {fmt(-an.invasion_alld, 3)} je Runde, wenn sie selten sind.")
-    reason = "Immer-helfen" if (an.invasion_allc is not None and an.invasion_allc >= -C.TOL) else "Nie-helfen"
-    return "warning", (f"{label}: Eine reine Diskriminierer-Population ist **nicht stabil**: {reason} hat einen Vorteil von "
-                       f"{fmt(max(an.invasion_allc, an.invasion_alld), 3)} je Runde. Der guten Reputation ({fmt(an.mono['g'] * 100, 0)} %) steht {fmt(f_mono)} Punkte gegenüber.")
+                           f"Immer-helfen verliert {klein(-an.invasion_allc)}, Nie-helfen {klein(-an.invasion_alld)} je Runde, wenn sie selten sind.")
+    reason, adv = max((("Immer-helfen", an.invasion_allc), ("Nie-helfen", an.invasion_alld)), key=lambda t: t[1])
+    befund = f"hat einen Vorteil von {klein(adv)} je Runde" if adv > C.TOL else "ist weder im Vor- noch im Nachteil und wird nicht zurückgedrängt"
+    return "warning", (f"{label}: Eine reine Diskriminierer-Population ist **nicht stabil**: {reason} {befund}. "
+                       f"Dort liegt der gute Ruf bei {fmt(an.mono['g'] * 100, 0)} % und die Auszahlung bei {fmt(f_mono)} Punkten je Runde.")

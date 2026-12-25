@@ -45,8 +45,8 @@ st.markdown(
     """
 Bisher kannten sich die Partner und trafen sich wieder. In einem Markt mit **wechselnden Partnern** (Frachtbörse, Subunternehmer) ist das anders: Ich helfe jemandem,
 der mir nie helfen wird, und erwarte, dass ein Dritter mir hilft, weil er sieht, dass ich geholfen habe. Das gelingt nur, wenn es eine **Reputation** gibt (gut oder
-schlecht) und eine **Regel, wer als gut gilt**. Welche Regel hält Kooperation zusammen? Die Antwort überrascht: die naheliegende (wer hilft, ist gut) zerstört sich
-selbst, sobald Fehler passieren.
+schlecht) und eine **Regel, wer als gut gilt**. Welche Regel hält Kooperation zusammen? Die Antwort überrascht: unter der naheliegenden (wer hilft, ist gut) bricht
+der gute Ruf ein, sobald Fehler passieren.
 
 Diese Demo rechnet das in einer großen Population exakt: stationäre Reputation, Auszahlung je Strategie, Stabilität der Diskriminierer und die Replikatordynamik.
 
@@ -152,8 +152,16 @@ for r in table:
         rows.append(f"| **{r['label']}** | unbestimmt | – | – | – | – |")
 st.markdown("\n".join(rows))
 stable_names = [r["label"] for r in table if r["determined"] and r["allc"] < -C.TOL and r["alld"] < -C.TOL]
-st.info(f"Stabil sind hier: {', '.join(stable_names) or 'keine'}. Bei Image Scoring dringt Immer helfen ein, weil es nie wegen „berechtigter“ Verweigerung abgewertet wird. "
-        "Bei Shunning bleibt die Kooperation stabil, aber auf niedrigem Niveau, weil kaum jemand als gut gilt.")
+by_norm = {r["norm"]: r for r in table}
+schwelle = 1.0 / ((1.0 - settings.e1) * (1.0 - 2.0 * settings.e2))          # Nie helfen bleibt draußen, wenn b/c darüber liegt (in allen vier Regeln)
+parts = [f"Stabil sind hier: {', '.join(stable_names) or 'keine'}."]
+if by_norm["IS"]["determined"] and by_norm["IS"]["allc"] > C.TOL:
+    parts.append("Bei Image Scoring dringt Immer helfen ein: Wer immer hilft, verweigert nie und wird deshalb auch nie für eine berechtigte Verweigerung abgewertet.")
+if any(r["determined"] and r["alld"] > C.TOL for r in table):
+    parts.append(f"Nie helfen dringt hier ein, weil b/c = {fmt(settings.b, 1)} unter der Schwelle 1/((1 − e1)(1 − 2 e2)) = {fmt(schwelle)} liegt.")
+if by_norm["SH"]["determined"]:
+    parts.append(f"Bei Shunning gelten hier {fmt(by_norm['SH']['g'] * 100, 0)} % als gut.")
+st.info(" ".join(parts))
 st.markdown("---")
 
 # --- Experiment 2 --------------------------------------------------------------------------------------------------------------------------
@@ -172,7 +180,7 @@ for key in C.NORM_KEYS:
     curves[key] = {"e": es, "g": gs}
 st.plotly_chart(build_reputation_vs_error(curves), width="stretch", key="rep_chart")
 st.info("Stern Judging und Simple Standing halten den guten Ruf bei wenigen Fehlern nahe 100 %. Image Scoring und Shunning fallen schon bei kleinen Fehlern auf rund ein Drittel: "
-        "ein einzelner Fehler macht einen Spender schlecht, und Schlechte werden von Diskriminierern nicht bedient, also auch nicht gut gemacht.")
+        "In beiden wird auch schlecht, wer einem Schlechten die Hilfe verweigert; aus einem Fehler folgen so weitere schlechte Rufe.")
 st.markdown("---")
 
 # --- Experiment 3 --------------------------------------------------------------------------------------------------------------------------
@@ -189,9 +197,10 @@ for bb in C.B_GRID:
         pass
 if bs:
     st.plotly_chart(build_invasion_vs_b({"b": bs, "allc": allcs, "alld": allds}, C.NORMS[settings.norm]["label"]), width="stretch", key="inv_chart")
-    st.info("Der Vorteil von Nie helfen als Eindringling ist bei jedem b/c über 1 negativ, weil Diskriminierer ihnen die Hilfe verweigern. Das **Vorzeichen** beim Vorteil von "
-            "Immer helfen hängt dagegen nur an der Bewertungsregel, nicht an b/c: bei Image Scoring ist er für jedes b/c positiv, bei den anderen drei Regeln negativ. "
-            "Mehr Nutzen macht die Regel nicht stabiler, er verstärkt nur das Vorzeichen.")
+    st.info(f"Sobald Fehler vorkommen, ist Nie helfen als Eindringling genau dann im Nachteil, wenn b/c über der Schwelle 1/((1 − e1)(1 − 2 e2)) liegt (bei diesen Fehlern {fmt(1.0 / ((1.0 - settings.e1) * (1.0 - 2.0 * settings.e2)))}), "
+            "und das in allen vier Regeln. Der Vorteil von Immer helfen ist dann bei Stern Judging, Simple Standing und Shunning bei jedem b/c negativ, "
+            "bei Image Scoring oberhalb derselben Schwelle positiv und darunter negativ. "
+            "Ausnahme: Bei Image Scoring und Shunning ohne Bewertungsfehler (e2 = 0) ist der gute Ruf null, Diskriminierer helfen niemandem, und Nie helfen ist weder im Vor- noch im Nachteil.")
 else:
     st.info("Ohne Fehler ist die Reputation bei dieser Regel unbestimmt; bitte e1 oder e2 über null einstellen.")
 
@@ -204,9 +213,9 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Öffentliche Bewertung: alle teilen dieselbe Reputation** | Bei privater Bewertung (jeder hat eigene Meinungen) ist die Stabilität deutlich schwerer zu erreichen; Stern Judging verliert dabei besonders. Hier nicht gerechnet. | - |
+| **Öffentliche Bewertung: alle teilen dieselbe Reputation** | Bei privater Bewertung (jeder hat eigene Meinungen) können Wahrnehmungsfehler die Kooperation untergraben (Nowak und Sigmund 2005). Hier nicht gerechnet. | - |
 | **Unendlich große, gut durchmischte Population** | Zufallsdrift in kleinen Populationen und Netzwerkstrukturen ändern die Ergebnisse. | `replikator-demo` (endliche Population) |
-| **Nur drei Strategien und vier Regeln zweiter Ordnung** | Dritter Ordnung (Bewertung hängt auch vom Ruf des Spenders ab) gibt es acht stabile Regeln, die „Leading Eight“; hier sind nur die zweiter Ordnung enthalten. | - |
+| **Nur drei Strategien und vier Regeln (höchstens zweiter Ordnung)** | Regeln dritter Ordnung (die Bewertung hängt auch vom Ruf des Spenders ab) fehlen. Von den acht „Leading Eight“ nach Ohtsuki und Iwasa sind zwei zweiter Ordnung, Stern Judging und Simple Standing, und hier enthalten; die anderen sechs nicht. | - |
 | **Fehler unabhängig und gleich häufig** | Systematische Fehler (ein Plattformfehler trifft viele) verändern die Reputationsdynamik. | - |
 | **Imitation nach Auszahlung** | Andere Lernregeln können andere Zustände erreichen. | - |
 """
@@ -228,7 +237,7 @@ $g_s = (1 - e_2)\,Q_s + e_2\,(1 - Q_s)$. Wegen $g = \sum_s x_s g_s$ und der Line
 
 **Stabilität.** Die reine Diskriminierer-Population ist gegen $s$ stabil, wenn $f_s - f_{\mathrm{DISC}} < 0$ bei seltenem $s$. **Dynamik:** $\dot x_s = x_s\,(f_s - \bar f)$.
 
-**Literatur.** Nowak und Sigmund (1998), *Evolution of indirect reciprocity by image scoring*, Nature 393, 573–577 (Image Scoring); Leimar und Hammerstein (2001), *Evolution of cooperation through indirect reciprocity*, Proceedings of the Royal Society B 268, 745–753 (Zweifel an der Stabilität von Image Scoring); Panchanathan und Boyd (2003), *A tale of two defectors: the importance of standing for evolution of indirect reciprocity*, Journal of Theoretical Biology 224, 115–126 (mit Fehlern hält Image Scoring nicht stand, Standing schon); Ohtsuki und Iwasa (2004), *How should we define goodness? Reputation dynamics in indirect reciprocity*, Journal of Theoretical Biology 231, 107–120 (die „Leading Eight“); Pacheco, Santos und Chalub (2006), *Stern-judging: a simple, successful norm which promotes cooperation under indirect reciprocity*, PLoS Computational Biology 2, e178. Nur Zusammenfassungen gelesen. Die Zahlen sind hier gerechnet und gegen eine agentenbasierte Simulation geprüft.
+**Literatur.** Nowak und Sigmund (1998), [*Evolution of indirect reciprocity by image scoring / The dynamics of indirect reciprocity*](https://pure.iiasa.ac.at/id/eprint/5608/), IIASA Interim Report IR-98-040 (Image Scoring); Nowak und Sigmund (2005), [*Evolution of indirect reciprocity*](https://pure.iiasa.ac.at/id/eprint/7763/), IIASA Interim Report IR-05-079 (Regeln erster bis dritter Ordnung; Standing und Judging gehören zu den „Leading Eight“ von Ohtsuki und Iwasa, Scoring und Shunning nicht); Pacheco, Santos und Chalub (2006), [*Stern-judging: a simple, successful norm which promotes cooperation under indirect reciprocity*](https://doi.org/10.1371/journal.pcbi.0020178), PLoS Computational Biology 2, e178 (unter den „Leading Eight“ sind genau Stern Judging und Simple Standing zweiter Ordnung). Die Zahlen sind hier gerechnet und gegen eine agentenbasierte Simulation geprüft.
         """
     )
 

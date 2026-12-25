@@ -79,3 +79,16 @@ def test_image_scoring_without_errors_warns_instead_of_raising():
     at.run(timeout=TIMEOUT)
     assert not at.exception, [str(e) for e in at.exception]
     assert any("unbestimmt" in w.value for w in at.warning)
+
+
+def test_experiment_texts_follow_the_sliders_at_small_b_and_large_errors():
+    at = AppTest.from_file(APP_PATH)
+    at.query_params["norm"] = "IS"
+    at.query_params["b"] = "1.5"
+    at.query_params["e1"] = "0.2"
+    at.query_params["e2"] = "0.2"
+    at.run(timeout=TIMEOUT)
+    assert not at.exception, [str(e) for e in at.exception]
+    text = " ".join(i.value for i in at.info)
+    assert "dringt Immer helfen ein" not in text and "für jedes b/c positiv" not in text
+    assert "Nie helfen dringt hier ein" in text and "Stabil sind hier: keine" in text
