@@ -56,6 +56,21 @@ Weiter unten: **❓ Kernfrage**, drei Experimente (**🔬**), **🚧 Wo die Anna
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/ruf-statt-gedaechtnis-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Spediteur hilft einem anderen, den er wahrscheinlich nie wieder trifft. Lohnen kann sich das nur, wenn andere es sehen und ihm später helfen. Dafür braucht es einen **Ruf**, gut oder schlecht, und eine Regel, wie er sich ändert.
+
+Die naheliegende Regel (wer hilft, ist gut) hat einen Haken: Wer einem Schlechten zu Recht nicht hilft, gilt danach selbst als schlecht. Eine Panne wird so weitergereicht. Regeln, bei denen ein **berechtigtes Nein** nicht schadet, halten den guten Ruf bei wenigen Pannen hoch.
+
+Die Demo rechnet vier Regeln für eine sehr große Gruppe durch, in der alle denselben Ruf sehen. Sie zeigt, bei welchen Regeln sich in einer Gruppe, die nur Guten hilft, ein Einzelner nicht durchsetzt, der allen oder niemandem hilft. Solche Regeln heißen **stabil**. Damit geht es der Gruppe noch nicht unbedingt gut.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/ruf-statt-gedaechtnis-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert indirekte Reziprozität", expanded=True):
     st.markdown(
         """
@@ -224,6 +239,28 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/ruf-statt-gedaechtnis-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind eine Bewertungsregel $d$, der Nutzen $b$, die Kosten $c$, die Fehlerraten $e_1$ und $e_2$ und die Anteile $x_s$ der drei Strategien. Gesucht sind der stationäre Ruf $g$, die Auszahlungen $f_s$, die Stabilität der Diskriminierer und der Verlauf der Anteile.
+
+| Symbol | Bedeutung |
+|---|---|
+| $d(a, r)$ | Bewertung des Spenders nach der Handlung $a$ (helfen $C$, nicht helfen $D$) gegenüber einem Empfänger mit Ruf $r$ (gut $G$, schlecht $B$): 1 heißt gut |
+| $e_1$, $e_2$ | Wahrscheinlichkeit, dass eine beabsichtigte Hilfe misslingt, und dass eine Bewertung sich umkehrt |
+| $p_s(r)$ | Wahrscheinlichkeit, dass Strategie $s$ einem Empfänger mit Ruf $r$ hilft |
+| $q_s(r)$ | Wahrscheinlichkeit, dass $s$ nach dieser Begegnung nach der Regel als gut gilt, noch ohne Bewertungsfehler |
+| $g$, $g_s$ | Anteil guter Spieler insgesamt und unter den Spielern der Strategie $s$ |
+| $Q_s$ | Wahrscheinlichkeit für gut vor dem Bewertungsfehler, gemittelt über gute und schlechte Empfänger |
+| $A$, $B$ (in $g = A/(1 - B)$) | Abkürzungen für den festen und den mit $g$ wachsenden Teil der Summe; dieses $B$ ist nicht der Ruf „schlecht“ |
+| $x_s$, $x_t$ | Anteil der Strategie $s$ bzw. $t$ in der Population |
+| $f_s$, $\bar f$ | mittlere Auszahlung je Runde der Strategie $s$ und der ganzen Population |
+| $b$, $c$ | Nutzen der Hilfe für den Empfänger, Kosten für den Spender |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/ruf-statt-gedaechtnis-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Reputation.** Jeder Spieler ist gut oder schlecht. Eine Regel $d(a, r) \in \{0,1\}$ bewertet den Spender nach Handlung $a \in \{C, D\}$ gegenüber einem Empfänger
